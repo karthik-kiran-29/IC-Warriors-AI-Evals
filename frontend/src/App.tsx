@@ -45,16 +45,104 @@ const DEFAULT_KEY_STATUS = (provider: 'gemini' | 'groq'): SessionKeyStatus => ({
   locked: false,
 });
 
+const VALID_ROUTES: readonly NavRoute[] = [
+  'overview',
+  'assistants',
+  'scans',
+  'findings',
+  'regression',
+  'settings',
+];
+
+function parseLocation(): { route: NavRoute; id: string | null } {
+  if (typeof window === 'undefined') return { route: 'overview', id: null };
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] ?? '';
+  const route: NavRoute = (VALID_ROUTES as readonly string[]).includes(seg)
+    ? (seg as NavRoute)
+    : 'overview';
+  const params = new URLSearchParams(window.location.search);
+  return { route, id: params.get('id') };
+}
+
+function buildPath(route: NavRoute, id?: string | null): string {
+  const base = route === 'overview' ? '/overview' : `/${route}`;
+  return id ? `${base}?id=${encodeURIComponent(id)}` : base;
+}
+
 export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [state, setState] = useState<AppState>(EMPTY_STATE);
-  const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
+  const initialLoc = parseLocation();
+  const [activeRoute, setActiveRoute] = useState<NavRoute>(initialLoc.route);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [selectedScanId, setSelectedScanId] = useState<string>('');
-  const [selectedFindingId, setSelectedFindingId] = useState<string>('');
-  const [selectedRegressionId, setSelectedRegressionId] = useState<string | null>(null);
+  const [selectedScanId, setSelectedScanId] = useState<string>(
+    initialLoc.route === 'scans' && initialLoc.id ? initialLoc.id : ''
+  );
+  const [selectedFindingId, setSelectedFindingId] = useState<string>(
+    initialLoc.route === 'findings' && initialLoc.id ? initialLoc.id : ''
+  );
+  const [selectedRegressionId, setSelectedRegressionId] = useState<string | null>(
+    initialLoc.route === 'regression' && initialLoc.id ? initialLoc.id : null
+  );
+
+  const navigate = useCallback(
+    (route: NavRoute, opts?: { id?: string | null; replace?: boolean }) => {
+      setActiveRoute(route);
+      if (route === 'scans' && opts?.id !== undefined) {
+        setSelectedScanId(opts.id ?? '');
+      } else if (route === 'findings' && opts?.id !== undefined) {
+        setSelectedFindingId(opts.id ?? '');
+      } else if (route === 'regression' && opts?.id !== undefined) {
+        setSelectedRegressionId(opts.id ?? null);
+      }
+      const nextUrl = buildPath(route, opts?.id ?? null);
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        if (opts?.replace) {
+          window.history.replaceState({ route, id: opts?.id ?? null }, '', nextUrl);
+        } else {
+          window.history.pushState({ route, id: opts?.id ?? null }, '', nextUrl);
+        }
+      }
+    },
+    []
+  );
+
+  // Sync browser Back/Forward buttons
+  useEffect(() => {
+    const onPopState = () => {
+      const loc = parseLocation();
+      setActiveRoute(loc.route);
+      if (loc.route === 'scans' && loc.id) setSelectedScanId(loc.id);
+      if (loc.route === 'findings' && loc.id) setSelectedFindingId(loc.id);
+      if (loc.route === 'regression') setSelectedRegressionId(loc.id);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Normalize bare "/" to "/overview" (or "/login" when signed out)
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      if (window.location.pathname !== '/login') {
+        window.history.replaceState({ route: 'login' }, '', '/login');
+      }
+      return;
+    }
+    if (window.location.pathname === '/' || window.location.pathname === '/login') {
+      const id =
+        activeRoute === 'scans'
+          ? selectedScanId || null
+          : activeRoute === 'findings'
+            ? selectedFindingId || null
+            : activeRoute === 'regression'
+              ? selectedRegressionId
+              : null;
+      window.history.replaceState({ route: activeRoute, id }, '', buildPath(activeRoute, id));
+    }
+  }, [authLoading, user, activeRoute, selectedScanId, selectedFindingId, selectedRegressionId]);
   const [scanConfigModalOpen, setScanConfigModalOpen] = useState(false);
   const [openAddAssistant, setOpenAddAssistant] = useState(false);
 
@@ -132,6 +220,7 @@ export default function App() {
 
   const handleAuthenticated = async (authedUser: AuthUser) => {
     setUser(authedUser);
+    navigate('overview', { replace: true });
     await refreshData();
     notify(`Signed in as ${authedUser.email}.`, 'success');
   };
@@ -149,6 +238,7 @@ export default function App() {
     setSelectedScanId('');
     setSelectedFindingId('');
     setSelectedRegressionId(null);
+    window.history.replaceState({ route: 'login' }, '', '/login');
   };
 
   const handleStartScan = async (assistantId: string, scanType: ScanType) => {
@@ -157,8 +247,7 @@ export default function App() {
         assistantId,
         scanType === 'Deep Scan' ? 'deep' : 'quick'
       );
-      setSelectedScanId(scanId);
-      setActiveRoute('scans');
+      navigate('scans', { id: scanId });
       setScanConfigModalOpen(false);
       await refreshData();
       notify(`${scanType} started.`, 'success');
@@ -305,7 +394,7 @@ export default function App() {
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={(route) => {
-          setActiveRoute(route);
+          navigate(route);
           setMobileMenuOpen(false);
         }}
         pendingReviewCount={pendingReviewCount}
@@ -320,7 +409,7 @@ export default function App() {
           geminiKey={geminiKeyStatus}
           groqKey={groqKeyStatus}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onOpenSettings={() => setActiveRoute('settings')}
+          onOpenSettings={() => navigate('settings')}
         />
 
         <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-white px-5 py-1.5 text-[11px] text-[#6B7280]">
@@ -347,17 +436,11 @@ export default function App() {
               onLaunchDemoScan={() => setScanConfigModalOpen(true)}
               onConnectAssistant={() => {
                 setOpenAddAssistant(true);
-                setActiveRoute('assistants');
+                navigate('assistants');
               }}
-              onOpenScan={(id) => {
-                setSelectedScanId(id);
-                setActiveRoute('scans');
-              }}
-              onOpenFinding={(id) => {
-                setSelectedFindingId(id);
-                setActiveRoute('findings');
-              }}
-              onNavigateAll={(route) => setActiveRoute(route)}
+              onOpenScan={(id) => navigate('scans', { id })}
+              onOpenFinding={(id) => navigate('findings', { id })}
+              onNavigateAll={(route) => navigate(route)}
             />
           )}
 
@@ -377,17 +460,14 @@ export default function App() {
               scans={state.scans}
               assistants={state.assistants}
               selectedScanId={selectedScanId}
-              onSelectScan={setSelectedScanId}
+              onSelectScan={(id) => navigate('scans', { id, replace: true })}
               onStartScan={(config) => void handleStartScan(config.assistantId, config.scanType)}
               onTriggerCircuitBreaker={() =>
                 notify('Circuit breaker triggers automatically on provider 429/quota exhaustion.', 'neutral')
               }
               onResumeScan={(id) => void handleResumeScan(id)}
               onCancelScan={(id) => void handleCancelScan(id)}
-              onOpenFinding={(findingId) => {
-                setSelectedFindingId(findingId);
-                setActiveRoute('findings');
-              }}
+              onOpenFinding={(findingId) => navigate('findings', { id: findingId })}
               configModalOpen={scanConfigModalOpen}
               onSetConfigModalOpen={setScanConfigModalOpen}
             />
@@ -397,7 +477,7 @@ export default function App() {
             <FindingsView
               findings={state.findings}
               selectedFindingId={selectedFindingId}
-              onSelectFinding={setSelectedFindingId}
+              onSelectFinding={(id) => navigate('findings', { id, replace: true })}
               onSubmitReview={(id, status, reason) =>
                 void handleUpdateFindingReview(id, status, reason)
               }
@@ -413,10 +493,7 @@ export default function App() {
                     )
                   );
               }}
-              onOpenRegressionTest={(regId) => {
-                setSelectedRegressionId(regId);
-                setActiveRoute('regression');
-              }}
+              onOpenRegressionTest={(regId) => navigate('regression', { id: regId })}
             />
           )}
 
@@ -424,14 +501,11 @@ export default function App() {
             <RegressionTestsView
               tests={state.regressionTests}
               selectedTestId={selectedRegressionId}
-              onSelectTest={setSelectedRegressionId}
+              onSelectTest={(id) => navigate('regression', { id, replace: true })}
               onRunOriginal={(id) => void handleRunRegressionTest(id)}
               onRunAllVariations={(id) => void handleRunRegressionTest(id)}
               onRunFullSuite={() => void handleRunFullSuite()}
-              onOpenFinding={(findingId) => {
-                setSelectedFindingId(findingId);
-                setActiveRoute('findings');
-              }}
+              onOpenFinding={(findingId) => navigate('findings', { id: findingId })}
               runningTestId={runningTestId}
               runningFullSuite={runningFullSuite}
             />
