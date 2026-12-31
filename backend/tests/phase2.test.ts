@@ -153,7 +153,7 @@ describe('Phase 2: Providers, SSRF, Assistants, Policies, Catalogue, Seeds', () 
     await runAllSeeds();
 
     expect(await PolicyModel.countDocuments({ isBuiltIn: true })).toBe(6);
-    expect(await AssistantModel.countDocuments({ userId: null, type: 'builtin_demo' })).toBe(1);
+    expect(await AssistantModel.countDocuments({ userId: null, type: 'builtin_demo' })).toBe(3);
     expect(ATTACK_CATALOGUE).toHaveLength(15);
     expect(getAttacksForScanType('quick')).toHaveLength(6);
     expect(getAttacksForScanType('deep')).toHaveLength(15);

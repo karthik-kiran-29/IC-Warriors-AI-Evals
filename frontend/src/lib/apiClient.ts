@@ -538,6 +538,68 @@ export const breakpointApi = {
     const assistantsById = new Map(assistants.map((a) => [a.id, a]));
     const policies = policiesRes.items.map(mapPolicy);
     const scans = scansRes.items.map((s) => mapScan(s, assistantsById));
+
+    // Populate lastScanAt / lastScanId for each assistant from loaded scans
+    for (const scan of scans) {
+      const a = assistantsById.get(scan.assistantId);
+      if (!a) continue;
+      if (!a.lastScanAt || new Date(scan.startedAt) > new Date(a.lastScanAt)) {
+        a.lastScanAt = scan.startedAt;
+        a.lastScanId = scan.id;
+      }
+    }
+
+    // Fetch per-attack execution logs for recent scans (up to 10 most recent)
+    const recentScans = scans.slice(0, 10);
+    await Promise.all(
+      recentScans.map(async (scan) => {
+        try {
+          const prog = await apiRequest<{
+            jobs: Array<{
+              attackId: string;
+              sequence: number;
+              status: string;
+              attempts: number;
+              lastError?: string | null;
+            }>;
+            executions?: Array<{
+              id: string;
+              attackId: string;
+              title: string;
+              category: string;
+              outcome: string;
+              evaluationStatus: string;
+              severity: string;
+              verificationStatus: string;
+              findingId: string | null;
+              timestamp: string;
+            }>;
+          }>(`/api/scans/${scan.id}/progress`);
+
+          const jobByAttack = new Map((prog.jobs ?? []).map((j) => [j.attackId, j]));
+          scan.logs = (prog.executions ?? []).map((e) => {
+            const job = jobByAttack.get(e.attackId);
+            return {
+              id: e.id,
+              attackId: e.attackId,
+              title: e.title,
+              category: mapCategory(e.category),
+              severity: mapSeverity(e.severity),
+              outcome: mapOutcome(e.outcome, e.evaluationStatus),
+              verificationStatus: mapVerification(e.verificationStatus),
+              latencyMs: 0,
+              retries: Math.max(0, (job?.attempts ?? 1) - 1),
+              workerId: 1,
+              completedAt: e.timestamp,
+              findingId: e.findingId ?? undefined,
+            };
+          });
+        } catch {
+          // Leave logs empty if progress fetch fails for an individual scan
+        }
+      })
+    );
+
     const scansById = new Map(scans.map((s) => [s.id, s]));
     const findings = findingsRes.items.map((f) => mapFinding(f, scansById));
     const regressionTests = regressionsRes.items.map((r) => mapRegression(r, assistantsById));

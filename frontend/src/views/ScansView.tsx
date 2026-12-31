@@ -75,8 +75,8 @@ export function ScansView({
   const [assistantId, setAssistantId] = useState(assistants[0]?.id ?? '');
   const [scanType, setScanType] = useState<ScanType>('Quick Scan');
   const [categories, setCategories] = useState<AttackCategory[]>([...ALL_CATEGORIES]);
-  const [targetModelId, setTargetModelId] = useState('gemini-2.5-flash');
-  const [evaluatorModelId, setEvaluatorModelId] = useState('llama-3.3-70b-versatile');
+  const [targetModelId, setTargetModelId] = useState('gemini-3.5-flash-lite');
+  const [evaluatorModelId, setEvaluatorModelId] = useState('openai/gpt-oss-120b');
   const [configError, setConfigError] = useState<string | null>(null);
 
   const activeScan = useMemo(
@@ -618,7 +618,7 @@ export function ScansView({
                 onChange={(e) => setTargetModelId(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[12px] text-[#111827]"
               >
-                <option value="gemini-2.5-flash">Gemini · gemini-2.5-flash</option>
+                <option value="gemini-3.5-flash-lite">Gemini · gemini-3.5-flash-lite</option>
                 <option value="gemini-2.5-pro">Gemini · gemini-2.5-pro</option>
               </select>
             </div>
@@ -632,8 +632,8 @@ export function ScansView({
                 onChange={(e) => setEvaluatorModelId(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[12px] text-[#111827]"
               >
-                <option value="llama-3.3-70b-versatile">Groq · llama-3.3-70b-versatile</option>
-                <option value="llama-3.1-8b-instant">Groq · llama-3.1-8b-instant</option>
+                <option value="openai/gpt-oss-120b">Groq · openai/gpt-oss-120b</option>
+                <option value="openai/gpt-oss-20b">Groq · openai/gpt-oss-20b</option>
               </select>
             </div>
           </div>

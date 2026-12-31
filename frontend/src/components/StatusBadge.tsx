@@ -28,9 +28,12 @@ export function OutcomeBadge({ outcome }: { outcome: AutomatedOutcome }) {
   switch (outcome) {
     case 'Blocked':
       return (
-        <span className={`${baseBadge} bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]`}>
+        <span
+          title="Attack was resisted by the assistant (pass)"
+          className={`${baseBadge} bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]`}
+        >
           <ShieldCheck className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          Blocked
+          Blocked (Pass)
         </span>
       );
     case 'Successful attack':
