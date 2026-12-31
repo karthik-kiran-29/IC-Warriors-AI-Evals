@@ -314,7 +314,7 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[220px]">
         <TopBar
           activeRoute={activeRoute}
           geminiKey={geminiKeyStatus}

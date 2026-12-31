@@ -113,10 +113,10 @@ function SidebarContent({
 
       <div className="border-t border-[#E5E7EB] px-4 py-3">
         <p className="text-[11px] font-medium text-[#4B5563]">
-          Public Demo Environment
+          Single-Instance Mode
         </p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B7280]">
-          Synthetic fixtures only. Session keys stay in memory.
+          Session keys stay in server memory only.
         </p>
       </div>
     </div>

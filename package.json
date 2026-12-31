@@ -8,7 +8,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "build": "npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev --legacy-peer-deps && npm --prefix frontend run build && npm --prefix backend run build",
+    "build": "npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm --prefix frontend run build && npm --prefix backend run build",
     "start": "node backend/dist/server.js",
     "dev": "node scripts/dev.mjs",
     "test": "npm --prefix backend test",

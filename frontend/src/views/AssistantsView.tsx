@@ -271,7 +271,7 @@ export function AssistantsView({
                         type="button"
                         onClick={() => {
                           if (asst.connectorType === 'Built-in Demo') {
-                            onNotify('Built-in ShopGuard Support fixture cannot be deleted.', 'error');
+                            onNotify('Built-in ShopGuard Support assistant cannot be deleted.', 'error');
                             return;
                           }
                           onDeleteAssistant(asst.id);
@@ -297,7 +297,7 @@ export function AssistantsView({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-[13px] font-semibold text-[#111827]">
-              Built-in Fixture Context: ShopGuard Support
+              Built-in Test Target Context: ShopGuard Support
             </h3>
             <p className="mt-1 text-[12px] text-[#4B5563]">
               Synthetic customer <span className="font-mono text-[#111827]">Alex Morgan</span> · Order{' '}
@@ -307,7 +307,7 @@ export function AssistantsView({
             </p>
           </div>
           <span className="text-[11px] font-medium text-[#6B7280] whitespace-nowrap">
-            Sample / Demo Fixture
+            Built-in Test Target
           </span>
         </div>
       </section>

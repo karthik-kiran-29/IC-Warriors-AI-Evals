@@ -48,10 +48,6 @@ export function TopBar({
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <span className="hidden items-center gap-1.5 rounded border border-[#E5E7EB] bg-[#F7F7F5] px-2 py-1 text-[11px] font-medium text-[#4B5563] sm:inline-flex whitespace-nowrap shrink-0">
-          Demo Environment — Synthetic Data
-        </span>
-
         <button
           type="button"
           onClick={onOpenSettings}
@@ -60,7 +56,7 @@ export function TopBar({
           <KeyRound className="h-3.5 w-3.5 text-[#6B7280] shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span className="hidden sm:inline">Session keys:</span>
           <span className="font-mono text-[11px] tabular-nums text-[#111827]">
-            {configuredCount === 0 ? 'Demo mode' : `${configuredCount}/2 active`}
+            {`${configuredCount}/2 active`}
           </span>
         </button>
       </div>

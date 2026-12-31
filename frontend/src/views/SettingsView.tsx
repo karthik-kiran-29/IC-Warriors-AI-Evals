@@ -228,7 +228,7 @@ export function SettingsView({
                     Stored: {field.status.maskedHint}
                   </span>
                 ) : (
-                  <span className="text-[11px] text-[#6B7280]">Not configured (Demo fixtures active)</span>
+                  <span className="text-[11px] text-[#6B7280]">Not configured</span>
                 )}
               </div>
 
@@ -507,7 +507,7 @@ export function SettingsView({
             className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#374151] hover:bg-[#F3F4F6] self-start sm:self-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            Reset Demo Fixtures
+            Refresh Data
           </button>
         </div>
 

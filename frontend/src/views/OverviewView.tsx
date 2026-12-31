@@ -66,7 +66,6 @@ export function OverviewView({
           </h2>
           <p className="mt-1 text-[13px] text-[#4B5563]">
             Controlled adversarial scans, reproducible canary evidence, and human-verified regression suites.
-            All initial records use synthetic fixtures for <span className="font-mono text-[12px] text-[#111827]">ShopGuard Support</span>.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -76,7 +75,7 @@ export function OverviewView({
             className="inline-flex min-h-[38px] items-center gap-2 rounded-md bg-[#18181B] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#27272A] whitespace-nowrap shrink-0"
           >
             <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            Launch Demo Scan
+            Launch Scan
           </button>
           <button
             type="button"
@@ -118,7 +117,7 @@ export function OverviewView({
               Recent Scans
             </h3>
             <p className="text-[12px] text-[#6B7280]">
-              Sample / Demo Fixture execution history with exact outcome splits
+              Adversarial scan execution history with exact outcome splits
             </p>
           </div>
           <button

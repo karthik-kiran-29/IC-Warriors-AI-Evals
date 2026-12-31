@@ -532,7 +532,7 @@ export function ScansView({
         open={configModalOpen}
         onClose={() => onSetConfigModalOpen(false)}
         title="Configure Adversarial Scan"
-        description="Select a target assistant, attack budget, categories, and evaluator model. Demo mode executes synthetic fixtures without burning external API quota."
+        description="Select a target assistant, attack budget, categories, and evaluator model. Configured provider keys run live adversarial scans."
       >
         <form onSubmit={handleLaunch} className="space-y-4">
           <div>
