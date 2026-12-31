@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: breakpoint-ai
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: TARGET_PROVIDER
+        value: gemini
+      - key: TARGET_MODEL
+        value: gemini-2.5-flash
+      - key: EVALUATOR_PROVIDER
+        value: groq
+      - key: EVALUATOR_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PROVIDER_CONCURRENCY
+        value: "1"
+      - key: TPM_BUDGET
+        value: "7000"
+      - key: EVALUATOR_MAX_INPUT_TOKENS
+        value: "1500"

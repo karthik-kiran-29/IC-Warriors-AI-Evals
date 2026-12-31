@@ -1,0 +1,6 @@
+{
+  "name": "BreakPoint AI",
+  "description": "Adversarial testing and verification workbench for stress-testing AI assistants, capturing reproducible evidence, conducting human review, and maintaining regression suites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
