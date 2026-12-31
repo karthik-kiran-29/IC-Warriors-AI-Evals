@@ -20,7 +20,7 @@ services:
       - key: TARGET_PROVIDER
         value: gemini
       - key: TARGET_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: EVALUATOR_PROVIDER
         value: groq
       - key: EVALUATOR_MODEL
