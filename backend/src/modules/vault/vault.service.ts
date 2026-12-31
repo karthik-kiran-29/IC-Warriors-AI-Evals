@@ -26,6 +26,7 @@ export interface KeyPresenceView {
 class EphemeralVault {
   private readonly providerKeys = new Map<string, StoredKeyEntry>();
   private readonly connectorTokens = new Map<string, StoredKeyEntry>();
+  private envKeyStatus = new Map<ProviderName, KeyValidationStatus>();
 
   private providerMapKey(sessionHash: string, provider: ProviderName): string {
     return `${sessionHash}:provider:${provider}`;
@@ -88,6 +89,10 @@ class EphemeralVault {
     provider: ProviderName,
     status: KeyValidationStatus
   ): void {
+    if (this.isEnvLocked(provider)) {
+      this.envKeyStatus.set(provider, status);
+      return;
+    }
     const key = this.providerMapKey(sessionHash, provider);
     const entry = this.providerKeys.get(key);
     if (!entry) return;
@@ -102,7 +107,7 @@ class EphemeralVault {
         return {
           provider,
           present: true,
-          validationStatus: 'valid',
+          validationStatus: this.envKeyStatus.get(provider) ?? 'unverified',
           updatedAt: null,
           source: 'env',
           locked: true,
